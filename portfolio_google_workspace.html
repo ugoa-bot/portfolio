@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Client Request Tracking System — Ugochinyere Amaonyeanaso</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --milk: #f7f4ef;
+    --milk-dark: #ede9e1;
+    --milk-deeper: #e4dfd5;
+    --white: #ffffff;
+    --blue: #1a4480;
+    --blue-mid: #2563a8;
+    --blue-light: #3b82c4;
+    --blue-pale: #dbeafe;
+    --blue-mist: #eef4fb;
+    --ink: #1a1a1a;
+    --ink-mid: #3a3a3a;
+    --ink-soft: #5a5a5a;
+    --grey: #9a9a9a;
+    --border: #d8d3ca;
+    --border-blue: rgba(26,68,128,0.15);
+    --shadow: rgba(26,68,128,0.08);
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--milk);
+    color: var(--ink);
+    font-family: 'Outfit', sans-serif;
+    font-weight: 300;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3 { font-family: 'Playfair Display', serif; line-height: 1.2; color: var(--ink); }
+  h1 { font-size: clamp(2.6rem, 5.5vw, 5rem); letter-spacing: -0.02em; }
+  h2 { font-size: clamp(1.9rem, 3.5vw, 3rem); letter-spacing: -0.01em; }
+  h3 { font-size: clamp(1.1rem, 2vw, 1.5rem); }
+  p { font-size: 1rem; line-height: 1.85; color: var(--ink-soft); }
+  a { text-decoration: none; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    padding: 1.1rem 5rem;
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(247,244,239,0.95);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; color: var(--ink); letter-spacing: 0.02em; }
+  .nav-logo span { color: var(--blue); }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; align-items: center; }
+  .nav-links a { color: var(--ink-soft); font-size: 0.83rem; font-weight: 400; letter-spacing: 0.06em; text-transform: uppercase; transition: color 0.3s; }
+  .nav-links a:hover { color: var(--blue); }
+  .nav-cta { background: var(--blue) !important; color: var(--white) !important; padding: 0.55rem 1.3rem; border-radius: 3px; font-weight: 500 !important; transition: background 0.3s !important; }
+  .nav-cta:hover { background: var(--blue-mid) !important; }
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+  .hamburger span { display: block; width: 22px; height: 1.5px; background: var(--ink); }
+
+  /* BUTTONS */
+  .btn-primary {
+    display: inline-block; background: var(--blue); color: var(--white);
+    padding: 0.9rem 2.2rem; font-family: 'Outfit', sans-serif;
+    font-size: 0.85rem; font-weight: 500; letter-spacing: 0.05em;
+    border-radius: 3px; border: none; cursor: pointer;
+    transition: background 0.3s, transform 0.2s, box-shadow 0.3s;
+    box-shadow: 0 4px 20px var(--shadow);
+  }
+  .btn-primary:hover { background: var(--blue-mid); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(26,68,128,0.2); }
+  .btn-outline {
+    display: inline-block; background: transparent; color: var(--blue);
+    padding: 0.9rem 2.2rem; font-family: 'Outfit', sans-serif;
+    font-size: 0.85rem; font-weight: 400; letter-spacing: 0.05em;
+    border-radius: 3px; border: 1.5px solid var(--blue);
+    transition: background 0.3s, color 0.3s;
+  }
+  .btn-outline:hover { background: var(--blue); color: var(--white); }
+
+  /* LAYOUT */
+  .section-wrap { max-width: 1180px; margin: 0 auto; padding: 6rem 4rem; }
+  .section-label { display: inline-block; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--blue); margin-bottom: 1rem; }
+  .divider { height: 1px; background: var(--border); }
+
+  /* HERO */
+  .hero {
+    min-height: 85vh; display: grid; grid-template-columns: 1.1fr 0.9fr;
+    align-items: center; gap: 5rem; max-width: 1180px;
+    margin: 0 auto; padding: 9rem 4rem 5rem;
+  }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 0.6rem;
+    font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--blue); margin-bottom: 1.5rem;
+  }
+  .hero-eyebrow::before { content: ''; display: inline-block; width: 24px; height: 1.5px; background: var(--blue); }
+  .hero-title { margin-bottom: 1.5rem; }
+  .hero-title em { font-style: italic; color: var(--blue); }
+  .hero-services { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.8rem; }
+  .hero-service-tag {
+    font-size: 0.72rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--blue-mid); background: var(--blue-mist);
+    border: 1px solid var(--border-blue); padding: 0.3rem 0.8rem; border-radius: 20px;
+  }
+  .hero-desc { font-size: 1.05rem; color: var(--ink-soft); max-width: 500px; margin-bottom: 2.5rem; line-height: 1.9; }
+  .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .hero-trust {
+    margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--border);
+    font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--grey); display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap;
+  }
+  .trust-dot { width: 3px; height: 3px; background: var(--border); border-radius: 50%; }
+
+  /* Hero visual — workflow card */
+  .hero-visual { position: relative; }
+  .workflow-card {
+    background: var(--white); border: 1px solid var(--border); border-radius: 6px;
+    padding: 2rem; box-shadow: 0 8px 40px var(--shadow); position: relative; overflow: hidden;
+  }
+  .workflow-card::after {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, var(--blue), var(--blue-light));
+  }
+  .workflow-title { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: var(--grey); margin-bottom: 1.5rem; }
+  .flow-step {
+    display: flex; align-items: flex-start; gap: 1rem; padding: 0.9rem;
+    border-radius: 6px; transition: background 0.2s; position: relative;
+  }
+  .flow-step:hover { background: var(--blue-mist); }
+  .flow-step:not(:last-child)::after {
+    content: ''; position: absolute; left: 2rem; bottom: 0;
+    width: 1.5px; height: 0.6rem; background: var(--border);
+    transform: translateY(100%); z-index: 1;
+  }
+  .step-icon {
+    width: 36px; height: 36px; border-radius: 50%; background: var(--blue); color: var(--white);
+    display: flex; align-items: center; justify-content: center; font-size: 0.85rem; flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(26,68,128,0.25);
+  }
+  .step-name { font-size: 0.88rem; font-weight: 600; color: var(--ink); margin-bottom: 0.1rem; }
+  .step-desc { font-size: 0.75rem; color: var(--grey); }
+  .flow-result {
+    margin-top: 1.2rem; background: var(--blue-mist); border: 1px solid var(--border-blue);
+    border-radius: 6px; padding: 0.9rem 1rem;
+    display: flex; align-items: center; gap: 0.6rem;
+    font-size: 0.82rem; color: var(--blue); font-weight: 500;
+  }
+
+  /* MARQUEE */
+  .marquee-wrap { background: var(--blue); overflow: hidden; padding: 0.85rem 0; }
+  .marquee-inner {
+    display: inline-block; white-space: nowrap;
+    animation: marquee 30s linear infinite;
+    font-size: 0.72rem; font-weight: 500; letter-spacing: 0.14em;
+    text-transform: uppercase; color: rgba(255,255,255,0.8);
+  }
+  .marquee-inner span { color: rgba(255,255,255,0.3); margin: 0 1.5rem; }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* PROBLEM SECTION */
+  .problem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: start; }
+  .problem-callout {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.4rem, 2.5vw, 1.9rem); font-weight: 400; font-style: italic;
+    line-height: 1.6; color: var(--ink);
+    border-left: 3px solid var(--blue); padding-left: 2rem; margin-bottom: 2rem;
+  }
+  .problem-list { list-style: none; margin-top: 2rem; }
+  .problem-list li {
+    padding: 1rem 0 1rem 1.5rem; border-bottom: 1px solid var(--border);
+    color: var(--ink-soft); font-size: 0.95rem; position: relative;
+  }
+  .problem-list li:first-child { border-top: 1px solid var(--border); }
+  .problem-list li::before {
+    content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+    width: 6px; height: 6px; background: var(--blue); border-radius: 50%;
+  }
+
+  /* HOW IT WORKS — using same service card style */
+  .services-bg { background: var(--milk-dark); }
+  .services-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 3.5rem; }
+  .services-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+  .service-card {
+    background: var(--white); border: 1px solid var(--border); border-radius: 6px;
+    padding: 2.5rem; position: relative; overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+  }
+  .service-card:hover { transform: translateY(-5px); box-shadow: 0 16px 50px var(--shadow); border-color: var(--border-blue); }
+  .service-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--blue), var(--blue-light));
+    transform: scaleX(0); transform-origin: left; transition: transform 0.4s;
+  }
+  .service-card:hover::before { transform: scaleX(1); }
+  .service-num { position: absolute; top: 1.5rem; right: 2rem; font-family: 'Playfair Display', serif; font-size: 3.5rem; font-weight: 700; color: var(--milk-deeper); line-height: 1; }
+  .service-icon { font-size: 2rem; margin-bottom: 1.2rem; display: block; }
+  .service-card h3 { font-size: 1.25rem; margin-bottom: 0.8rem; color: var(--ink); }
+  .service-card p { font-size: 0.88rem; color: var(--ink-soft); margin-bottom: 1.5rem; line-height: 1.8; }
+  .service-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .tag { font-size: 0.68rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.25rem 0.7rem; background: var(--blue-mist); color: var(--blue); border-radius: 2px; }
+
+  /* MCDM-style full width card */
+  .mcdm-banner {
+    margin-top: 2.5rem; background: var(--blue); border-radius: 6px; padding: 3rem;
+    display: grid; grid-template-columns: auto 1fr; gap: 2.5rem; align-items: center;
+  }
+  .mcdm-circle {
+    width: 72px; height: 72px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif; font-size: 0.8rem; font-weight: 700;
+    color: var(--white); flex-shrink: 0; text-align: center; line-height: 1.2;
+  }
+  .mcdm-banner h3 { color: var(--white); font-size: 1.3rem; margin-bottom: 0.6rem; }
+  .mcdm-banner p { color: rgba(255,255,255,0.75); font-size: 0.88rem; line-height: 1.85; }
+
+  /* VIDEO — using case study card style */
+  .case-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin-top: 3.5rem; }
+  .case-card {
+    background: var(--white); border: 1px solid var(--border); border-radius: 6px;
+    padding: 2.2rem; transition: transform 0.3s, box-shadow 0.3s; position: relative; overflow: hidden;
+  }
+  .case-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px var(--shadow); }
+  .case-card::before {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--blue), var(--blue-light));
+    transform: scaleX(0); transform-origin: left; transition: transform 0.4s;
+  }
+  .case-card:hover::before { transform: scaleX(1); }
+  .case-type { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue); margin-bottom: 0.8rem; }
+  .case-card h3 { font-size: 1.2rem; color: var(--ink); margin-bottom: 0.8rem; }
+  .case-divider { height: 1px; background: var(--border); margin: 1rem 0; }
+  .case-mini-label { color: var(--ink-mid); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; display: block; margin-bottom: 0.4rem; }
+  .case-text { font-size: 0.88rem; color: var(--ink-soft); line-height: 1.8; }
+  .case-text strong { color: var(--blue); font-weight: 600; }
+
+  /* VIDEO FRAME */
+  .video-wrap {
+    background: var(--white); border: 1px solid var(--border); border-radius: 6px;
+    overflow: hidden; position: relative;
+    box-shadow: 0 8px 40px var(--shadow);
+  }
+  .video-wrap::after {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, var(--blue), var(--blue-light));
+  }
+  .video-frame {
+    background: var(--ink); aspect-ratio: 16/9; width: 100%;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .video-frame video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .video-frame iframe { width: 100%; height: 100%; border: none; display: block; }
+  .video-placeholder { text-align: center; padding: 3rem; }
+  .play-circle {
+    width: 64px; height: 64px; background: var(--blue); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem;
+    box-shadow: 0 4px 20px rgba(26,68,128,0.4);
+  }
+  .video-placeholder p { color: #555; font-size: 0.82rem; margin-top: 0.4rem; }
+  .video-note {
+    padding: 0.9rem 1.5rem;
+    font-size: 0.78rem; color: var(--blue);
+    background: var(--blue-mist); border-top: 1px solid var(--border-blue);
+    text-align: center;
+  }
+
+  /* TESTIMONIAL */
+  .testimonial-section { background: var(--blue-mist); border-top: 1px solid var(--border-blue); border-bottom: 1px solid var(--border-blue); }
+  .testimonial-inner { max-width: 720px; margin: 0 auto; padding: 6rem 4rem; text-align: center; }
+  .testimonial-mark { font-family: 'Playfair Display', serif; font-size: 5rem; color: var(--blue); line-height: 0.5; opacity: 0.2; margin-bottom: 1.5rem; }
+  .testimonial-text { font-family: 'Playfair Display', serif; font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 400; font-style: italic; color: var(--ink); line-height: 1.6; margin-bottom: 2rem; }
+  .testimonial-attr { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--grey); }
+  .testimonial-line { display: inline-block; width: 32px; height: 1.5px; background: var(--blue); margin-right: 0.8rem; vertical-align: middle; }
+
+  /* FOOTER */
+  footer { background: var(--ink); padding: 3.5rem 5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 2rem; }
+  .footer-logo { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--white); font-weight: 700; }
+  .footer-logo span { color: var(--blue-light); }
+  .footer-tagline { font-size: 0.75rem; color: #555; margin-top: 0.4rem; letter-spacing: 0.04em; }
+  .footer-links { display: flex; gap: 2rem; list-style: none; }
+  .footer-links a { color: #555; font-size: 0.8rem; transition: color 0.3s; }
+  .footer-links a:hover { color: var(--blue-light); }
+  .footer-copy { font-size: 0.72rem; color: #333; }
+
+  /* ANIMATIONS */
+  .fade-up { opacity: 0; transform: translateY(28px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    .hero { grid-template-columns: 1fr; padding: 8rem 1.5rem 4rem; gap: 3rem; min-height: auto; }
+    .section-wrap { padding: 4rem 1.5rem; }
+    .problem-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+    .services-grid { grid-template-columns: 1fr; }
+    .services-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+    .case-grid { grid-template-columns: 1fr; }
+    .mcdm-banner { grid-template-columns: 1fr; gap: 1.5rem; }
+    footer { flex-direction: column; align-items: flex-start; padding: 2.5rem 1.5rem; }
+    .testimonial-inner { padding: 4rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="ugo_portfolio.html" class="nav-logo">UA<span>.</span></a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="ugo_portfolio.html#home">Home</a></li>
+    <li><a href="ugo_portfolio.html#services">Services</a></li>
+    <li><a href="ugo_portfolio.html#work">Case Studies</a></li>
+    <li><a href="ugo_portfolio.html#about">About</a></li>
+    <li><a href="ugo_portfolio.html#contact" class="nav-cta">Work With Me</a></li>
+  </ul>
+  <div class="hamburger" onclick="toggleNav()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero fade-up">
+  <div>
+    <span class="hero-eyebrow">Process Automation · Google Workspace</span>
+    <h1 class="hero-title">Client Request Tracking System Using <em>Google Workspace</em></h1>
+    <div class="hero-services">
+      <span class="hero-service-tag">Business Operations</span>
+      <span class="hero-service-tag">Process Automation</span>
+      <span class="hero-service-tag">Google Forms</span>
+      <span class="hero-service-tag">Google Sheets</span>
+      <span class="hero-service-tag">Apps Script</span>
+    </div>
+    <p class="hero-desc">A practical automation that captures, logs, and acknowledges client requests automatically — eliminating missed follow-ups and manual tracking for good. Zero paid tools. Just Google Workspace, structured properly.</p>
+    <div class="hero-btns">
+      <a href="#how-it-works" class="btn-primary">See How It Works</a>
+      <a href="ugo_portfolio.html#contact" class="btn-outline">Work With Me</a>
+    </div>
+    <div class="hero-trust">
+      <span>Built for</span>
+      <span class="trust-dot"></span><span>HR Consulting Firms</span>
+      <span class="trust-dot"></span><span>Service Businesses</span>
+      <span class="trust-dot"></span><span>Founders & Teams</span>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="workflow-card">
+      <p class="workflow-title">Automated Workflow — Live Overview</p>
+      <div>
+        <div class="flow-step">
+          <div class="step-icon">📋</div>
+          <div>
+            <p class="step-name">Client Submits Request</p>
+            <p class="step-desc">Via Google Form — structured, consistent input every time</p>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="step-icon">📊</div>
+          <div>
+            <p class="step-name">Logged in Google Sheets</p>
+            <p class="step-desc">Every submission captured instantly — no manual entry</p>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="step-icon">⚙️</div>
+          <div>
+            <p class="step-name">Apps Script Triggers</p>
+            <p class="step-desc">Automation fires the moment a form is submitted</p>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="step-icon">✉️</div>
+          <div>
+            <p class="step-name">Client Gets Confirmation</p>
+            <p class="step-desc">Automatic personalised email sent instantly</p>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="step-icon">🔔</div>
+          <div>
+            <p class="step-name">Team Notified Instantly</p>
+            <p class="step-desc">Internal team alerted with full request details</p>
+          </div>
+        </div>
+      </div>
+      <div class="flow-result">✅ No missed follow-ups. No manual checking. Just results.</div>
+    </div>
+  </div>
+</div>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-inner">
+    Google Forms <span>✦</span> Google Sheets <span>✦</span> Apps Script <span>✦</span> Process Automation <span>✦</span> Client Tracking <span>✦</span> Workflow Design <span>✦</span> Business Operations <span>✦</span> Zero Cost Tools <span>✦</span> HR Consulting <span>✦</span> Email Automation <span>✦</span> Internal Notifications <span>✦</span>&nbsp;&nbsp;Google Forms <span>✦</span> Google Sheets <span>✦</span> Apps Script <span>✦</span> Process Automation <span>✦</span> Client Tracking <span>✦</span> Workflow Design <span>✦</span> Business Operations <span>✦</span> Zero Cost Tools <span>✦</span> HR Consulting <span>✦</span> Email Automation <span>✦</span> Internal Notifications <span>✦</span>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- THE PROBLEM -->
+<div class="section-wrap">
+  <div class="problem-grid fade-up">
+    <div>
+      <span class="section-label">The Problem</span>
+      <h2>Sound<br>familiar?</h2>
+      <ul class="problem-list">
+        <li>A client request comes in — and nobody follows up</li>
+        <li>Requests get buried in emails, WhatsApp, or verbal conversations</li>
+        <li>The team appears disorganised even when they're working hard</li>
+        <li>Founders spend time chasing their own team for updates</li>
+        <li>Clients lose confidence — and eventually, you lose the client</li>
+      </ul>
+    </div>
+    <div style="padding-top: 3.5rem;">
+      <p class="problem-callout">"Have you ever lost a client because a request wasn't followed up on time?"</p>
+      <p style="font-size: 0.93rem; color: var(--ink-soft); line-height: 1.95; margin-bottom: 2rem;">That's one of the most common reasons business owners lose clients. Not because teams don't care — but because processes rely too much on memory and manual follow-ups. Strong business operations are built on systems, not memory. Simple tools, when structured properly, can prevent costly mistakes.</p>
+      <a href="#how-it-works" class="btn-primary">See the Solution</a>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- HOW IT WORKS -->
+<div class="services-bg" id="how-it-works">
+  <div class="section-wrap">
+    <div class="services-header fade-up">
+      <div>
+        <span class="section-label">How It Works</span>
+        <h2>Five Steps.<br>Fully Automated.</h2>
+      </div>
+      <p style="max-width: 340px; font-size: 0.88rem; color: var(--grey);">Using an HR consulting firm as the example — where consultation, recruitment, and training requests come in regularly.</p>
+    </div>
+
+    <div class="services-grid fade-up">
+      <div class="service-card">
+        <span class="service-num">01</span>
+        <span class="service-icon">📋</span>
+        <h3>Request Captured via Google Forms</h3>
+        <p>Clients submit requests through a structured Google Form. Every submission is consistent, organised, and timestamped — no more requests buried in emails or WhatsApp chats.</p>
+        <div class="service-tags"><span class="tag">Google Forms</span><span class="tag">Structured Input</span></div>
+      </div>
+      <div class="service-card">
+        <span class="service-num">02</span>
+        <span class="service-icon">📊</span>
+        <h3>Logged & Tracked in Google Sheets</h3>
+        <p>Every form submission flows directly into a Google Sheet. The team has a live, centralised tracker — who requested what, when, and what stage it's at. No manual data entry.</p>
+        <div class="service-tags"><span class="tag">Google Sheets</span><span class="tag">Live Tracker</span></div>
+      </div>
+      <div class="service-card">
+        <span class="service-num">03</span>
+        <span class="service-icon">⚙️</span>
+        <h3>Apps Script Triggers the Automation</h3>
+        <p>A Google Apps Script runs automatically the moment a form is submitted. This is the engine behind the entire system — no third-party tools, no paid subscriptions required.</p>
+        <div class="service-tags"><span class="tag">Apps Script</span><span class="tag">Zero-Cost Automation</span></div>
+      </div>
+      <div class="service-card">
+        <span class="service-num">04</span>
+        <span class="service-icon">✉️</span>
+        <h3>Automatic Confirmation to the Client</h3>
+        <p>The requester immediately receives a personalised confirmation email. They know their request has been received and is being handled — which builds trust before any human even reads it.</p>
+        <div class="service-tags"><span class="tag">Gmail Automation</span><span class="tag">Client Email</span></div>
+      </div>
+    </div>
+
+    <!-- Step 5 -->
+    <div class="mcdm-banner fade-up" style="margin-top: 1.5rem;">
+      <div class="mcdm-circle">05</div>
+      <div>
+        <h3>Internal Team Notified Instantly</h3>
+        <p>The internal HR team receives an instant notification with the full request details — so they can act immediately without waiting, checking a tracker, or being reminded manually. No missed follow-ups. No constant checking. Just a reliable, structured workflow that makes your team look professional every time.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- VIDEO + OUTCOMES -->
+<div class="section-wrap" id="video">
+  <span class="section-label">Watch It In Action</span>
+  <h2>See the Full Workflow — Live</h2>
+  <p style="margin-top: 0.8rem; max-width: 560px; font-size: 0.92rem; color: var(--grey);">This video walks through the entire system from form submission to automatic confirmation and internal notification — built entirely on free Google Workspace tools.</p>
+
+  <div style="margin-top: 3rem;" class="fade-up">
+    <div class="video-wrap">
+      <div class="video-frame">
+        <!--
+          TO ADD YOUR VIDEO — choose one option:
+
+          OPTION 1: Direct video file
+          <video controls poster="thumbnail.jpg">
+            <source src="your-video.mp4" type="video/mp4">
+          </video>
+
+          OPTION 2: YouTube embed
+          <iframe src="https://www.youtube.com/embed/YOUR_VIDEO_ID" allowfullscreen></iframe>
+
+          OPTION 3: Loom embed
+          <iframe src="https://www.loom.com/embed/YOUR_LOOM_ID" allowfullscreen></iframe>
+
+          Remove the placeholder below once you add your video.
+        -->
+        <div class="video-placeholder">
+          <div class="play-circle">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg>
+          </div>
+          <p style="color: #555; font-size: 0.9rem; font-weight: 500;">Video Walkthrough</p>
+          <p>Replace this placeholder with your recorded video</p>
+        </div>
+      </div>
+      <div class="video-note">
+        📎 Add your video: paste a YouTube/Loom embed link, or upload your .mp4 file directly
+      </div>
+    </div>
+  </div>
+
+  <!-- Outcomes -->
+  <div class="case-grid fade-up" style="margin-top: 3.5rem;">
+    <div class="case-card">
+      <p class="case-type">Business Impact</p>
+      <h3>What This Solves</h3>
+      <div class="case-divider"></div>
+      <span class="case-mini-label">Before</span>
+      <p class="case-text" style="margin-bottom: 1rem;">Manual follow-ups. Requests lost in email threads. Teams checking spreadsheets manually. Clients waiting without acknowledgement. Founders micromanaging to prevent drop-offs.</p>
+      <div class="case-divider"></div>
+      <span class="case-mini-label">After</span>
+      <p class="case-text">Every request captured, logged, acknowledged, and escalated <strong>automatically</strong> — the moment it's submitted. <strong>Zero human intervention required.</strong></p>
+    </div>
+    <div class="case-card">
+      <p class="case-type">Why It Works</p>
+      <h3>Small Automations. Big Results.</h3>
+      <div class="case-divider"></div>
+      <span class="case-mini-label">The Outcomes</span>
+      <p class="case-text" style="margin-bottom: 0.5rem;">⚡ <strong>Faster response time</strong> — clients receive confirmation instantly</p>
+      <p class="case-text" style="margin-bottom: 0.5rem;">🎯 <strong>Reduced human error</strong> — automation removes the risk of missed requests</p>
+      <p class="case-text" style="margin-bottom: 0.5rem;">🔄 <strong>Smoother operations</strong> — every request follows the same reliable process</p>
+      <p class="case-text">💼 <strong>More professional</strong> — teams look organised and responsive every single time</p>
+    </div>
+  </div>
+</div>
+
+<!-- TESTIMONIAL STYLE QUOTE -->
+<div class="testimonial-section">
+  <div class="testimonial-inner fade-up">
+    <div class="testimonial-mark">"</div>
+    <p class="testimonial-text">Strong business operations are built on systems, not memory. Simple tools, when structured properly, can prevent costly mistakes.</p>
+    <p class="testimonial-attr"><span class="testimonial-line"></span>Ugochinyere Amaonyeanaso — Business Operations Specialist</p>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- WHY GOOGLE WORKSPACE -->
+<div class="section-wrap fade-up">
+  <span class="section-label">The Approach</span>
+  <h2 style="margin-bottom: 1rem;">Why Google Workspace?</h2>
+  <p style="max-width: 560px; font-size: 0.92rem; margin-bottom: 3rem;">Most businesses already have access to these tools. The problem isn't the tools — it's knowing how to connect them properly.</p>
+
+  <div class="case-grid">
+    <div class="case-card">
+      <p class="case-type">Cost</p>
+      <h3>Zero Additional Cost</h3>
+      <div class="case-divider"></div>
+      <p class="case-text">Google Forms, Sheets, and Apps Script are all free. No subscriptions, no third-party platforms, no extra budget required to get this running.</p>
+    </div>
+    <div class="case-card">
+      <p class="case-type">Adoption</p>
+      <h3>Already In Your Business</h3>
+      <div class="case-divider"></div>
+      <p class="case-text">Most teams already use Gmail and Google Drive. This builds on what's already there — no new tools to learn, no migration, no disruption.</p>
+    </div>
+    <div class="case-card">
+      <p class="case-type">Scalability</p>
+      <h3>Scales With You</h3>
+      <div class="case-divider"></div>
+      <p class="case-text">Whether you handle 10 requests a month or 1,000 — the system works exactly the same way without any extra effort or cost on your part.</p>
+    </div>
+    <div class="case-card">
+      <p class="case-type">Handover</p>
+      <h3>Easy to Hand Over</h3>
+      <div class="case-divider"></div>
+      <p class="case-text">The system is documented and simple enough for any team member to manage — no technical knowledge required after setup and handover.</p>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- CTA using same contact section style -->
+<div style="background: var(--blue); padding: 6rem 4rem; text-align: center;">
+  <div style="max-width: 620px; margin: 0 auto;" class="fade-up">
+    <span style="display: inline-block; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,0.5); margin-bottom: 1rem;">Get In Touch</span>
+    <h2 style="color: var(--white); font-size: clamp(1.8rem, 3.5vw, 2.8rem); margin-bottom: 1rem;">Want a System Like This<br>In Your Business?</h2>
+    <p style="color: rgba(255,255,255,0.7); font-size: 0.95rem; max-width: 480px; margin: 0 auto 2.5rem;">Whether it's request tracking, client onboarding, or any other repetitive workflow — I can build the automation that removes it from your plate.</p>
+    <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+      <a href="ugo_portfolio.html#contact" style="display: inline-block; background: var(--white); color: var(--blue); padding: 0.9rem 2.2rem; font-family: 'Outfit', sans-serif; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.05em; border-radius: 3px; transition: transform 0.2s, box-shadow 0.2s; box-shadow: 0 4px 20px rgba(0,0,0,0.15);" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">Work With Me</a>
+      <a href="ugo_portfolio.html" style="display: inline-block; background: transparent; color: var(--white); padding: 0.9rem 2.2rem; font-family: 'Outfit', sans-serif; font-size: 0.85rem; font-weight: 400; letter-spacing: 0.05em; border-radius: 3px; border: 1.5px solid rgba(255,255,255,0.4); transition: border-color 0.3s, background 0.3s;" onmouseover="this.style.borderColor='white';this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.borderColor='rgba(255,255,255,0.4)';this.style.background='transparent'">Back to Portfolio</a>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-logo">Ugochinyere Amaonyeanaso<span>.</span></div>
+    <div class="footer-tagline">I handle the EXECUTION so you focus on GROWTH</div>
+  </div>
+  <ul class="footer-links">
+    <li><a href="ugo_portfolio.html#home">Home</a></li>
+    <li><a href="ugo_portfolio.html#services">Services</a></li>
+    <li><a href="ugo_portfolio.html#work">Work</a></li>
+    <li><a href="ugo_portfolio.html#about">About</a></li>
+    <li><a href="ugo_portfolio.html#contact">Contact</a></li>
+  </ul>
+  <p class="footer-copy">© 2025 Ugochinyere Amaonyeanaso. All rights reserved.</p>
+</footer>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+  function toggleNav() {
+    const links = document.getElementById('navLinks');
+    const isOpen = links.style.display === 'flex';
+    if (isOpen) { links.style.display = 'none'; return; }
+    Object.assign(links.style, { display:'flex', flexDirection:'column', position:'fixed', top:'62px', left:'0', right:'0', background:'rgba(247,244,239,0.98)', padding:'2rem 1.5rem', gap:'1.5rem', borderBottom:'1px solid #d8d3ca', zIndex:'999' });
+    links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => links.style.display = 'none'));
+  }
+</script>
+</body>
+</html>
